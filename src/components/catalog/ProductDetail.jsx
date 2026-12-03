@@ -70,6 +70,32 @@ const generateDescription = (product) => {
   return parts.join(" ");
 };
 
+/**
+ * Construye la URL de la ficha técnica (PDF) en el bucket de Cloudflare
+ * a partir de VITE_FICHAS_URL + DMA_RUTAFICHAPDF (ej: "HAOHUA/FICHA/GD31.pdf").
+ * @param {Object} product - Producto
+ * @returns {string|null} URL o null si el producto no tiene ficha
+ */
+const getFichaTecnicaUrl = (product) => {
+  const ruta = product?.DMA_RUTAFICHAPDF;
+  if (!ruta || typeof ruta !== "string" || ruta.trim() === "") return null;
+
+  // Si la API ya devuelve una URL absoluta, usarla tal cual
+  if (/^https?:\/\//i.test(ruta)) return ruta;
+
+  const baseUrl = (import.meta.env.VITE_FICHAS_URL || "").replace(/\/$/, "");
+  if (!baseUrl) return null;
+
+  const path = ruta
+    .trim()
+    .replace(/^\/+/, "")
+    .split("/")
+    .map(encodeURIComponent)
+    .join("/");
+
+  return `${baseUrl}/${path}`;
+};
+
 const ProductDetailContainer = styled.div`
   margin: 0 auto;
 `;
@@ -852,6 +878,7 @@ const ProductDetail = ({ product: selectedProduct, onBack, catalogState }) => {
   }
 
   const URL_MAYORISTA = import.meta.env.VITE_MAYORISTA_URL;
+  const fichaTecnicaUrl = getFichaTecnicaUrl(selectedProduct);
 
   // Funciones para manejar el formulario de cotización
   const handleQuoteFormChange = (e) => {
@@ -1013,6 +1040,20 @@ const ProductDetail = ({ product: selectedProduct, onBack, catalogState }) => {
                   <Icon name="FaEnvelope" />
                 </Button>
               </ButtonContainer>
+
+              {fichaTecnicaUrl && (
+                <Button
+                  as="a"
+                  href={fichaTecnicaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="secondary"
+                  style={{ marginTop: "16px", width: "100%" }}
+                >
+                  Ver ficha técnica
+                  <Icon name="FaFilePdf" />
+                </Button>
+              )}
             </div>
 
             {/* Formulario de cotización */}

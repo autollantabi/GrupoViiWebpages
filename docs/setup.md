@@ -33,6 +33,7 @@ El proyecto usa variables de entorno con prefijo `VITE_` (Vite las expone al cli
 |----------|-------------|-------------------|
 | `VITE_API_TIMEOUT` | Timeout de peticiones HTTP (ms) | `10000` |
 | `VITE_MAYORISTA_URL` | URL del portal mayoristas (botón en ficha de producto) | — |
+| `VITE_FICHAS_URL` | URL pública base del bucket Cloudflare `fichasautomax`; se concatena con `DMA_RUTAFICHAPDF` para el botón "Ver ficha técnica" (si no está definida, el botón no se muestra) | — |
 
 ### Ejemplo de `.env`
 
